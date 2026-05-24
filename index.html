@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ST2S — Biologie & Physiopathologie Humaine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #e8f5f2;
+    --bg2: #d4eeea;
+    --teal: #3dbfa0;
+    --teal-dark: #2a9d84;
+    --teal-light: #7fd6c3;
+    --teal-pale: #b2e6dc;
+    --accent: #1a7a66;
+    --text: #1a3d36;
+    --text-light: #4a7a70;
+    --card: #f0faf8;
+    --card-border: #b2ddd5;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(45,160,130,0.13);
+    --shadow-lg: 0 8px 40px rgba(45,160,130,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #2a9d84 0%, #3dbfa0 50%, #7fd6c3 100%);
+    padding: 2.5rem 2rem 2rem; text-align: center; position: relative; overflow: hidden;
+  }
+  header::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,255,255,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(255,255,255,0.10) 0%, transparent 50%);
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 3rem);
+    color: white; letter-spacing: -0.5px; position: relative; text-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  header p { color: rgba(255,255,255,0.88); font-size: 1rem; margin-top: 0.5rem; font-weight: 300; position: relative; }
+  .badge-row { display: flex; gap: 0.6rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; position: relative; }
+  .badge { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.4); color: white; padding: 0.3rem 0.9rem; border-radius: 999px; font-size: 0.8rem; font-weight: 500; }
+
+  .tabs { display: flex; justify-content: center; background: var(--bg2); border-bottom: 2px solid var(--teal-pale); position: sticky; top: 0; z-index: 100; }
+  .tab-btn { padding: 1rem 2rem; border: none; background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; color: var(--text-light); border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .tab-btn:hover { color: var(--teal-dark); background: rgba(61,191,160,0.07); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--teal); background: var(--card); font-weight: 600; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .section-intro { text-align: center; margin-bottom: 2.5rem; }
+  .section-intro h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--accent); margin-bottom: 0.4rem; }
+  .section-intro p { color: var(--text-light); font-size: 0.95rem; }
+
+  .chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+
+  .chapter-card { background: var(--card); border: 1.5px solid var(--card-border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); transition: transform 0.25s, box-shadow 0.25s; }
+  .chapter-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+  .chapter-header { background: linear-gradient(120deg, var(--teal-dark), var(--teal)); padding: 1.1rem 1.3rem; display: flex; align-items: center; gap: 0.8rem; }
+  .chapter-header .num { background: rgba(255,255,255,0.25); color: white; font-weight: 700; font-size: 0.85rem; padding: 0.25rem 0.7rem; border-radius: 999px; min-width: 2.4rem; text-align: center; }
+  .chapter-header h3 { color: white; font-size: 0.98rem; font-weight: 600; line-height: 1.3; }
+
+  .chapter-body { padding: 1.1rem 1.2rem; }
+  .schema-list { list-style: none; }
+  .schema-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--teal-pale); cursor: pointer; transition: background 0.15s; border-radius: 8px; }
+  .schema-item:last-child { border-bottom: none; }
+  .schema-item:hover { background: var(--bg2); }
+  .schema-icon { width: 32px; height: 32px; background: var(--teal-pale); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .schema-name { font-size: 0.875rem; color: var(--text); font-weight: 400; flex: 1; line-height: 1.3; }
+  .schema-link { font-size: 0.75rem; color: var(--teal-dark); font-weight: 500; white-space: nowrap; text-decoration: none; background: var(--teal-pale); padding: 0.2rem 0.6rem; border-radius: 999px; transition: background 0.15s; }
+  .schema-link:hover { background: var(--teal-light); color: white; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(10,40,35,0.6); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: 20px; max-width: 680px; width: 92%; max-height: 88vh; overflow: hidden; box-shadow: 0 20px 80px rgba(0,0,0,0.25); display: flex; flex-direction: column; }
+  .modal-top { background: linear-gradient(120deg, var(--teal-dark), var(--teal)); padding: 1.2rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+  .modal-top h4 { color: white; font-size: 1rem; font-weight: 600; }
+  .modal-close { background: rgba(255,255,255,0.2); border: none; color: white; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+  .modal-close:hover { background: rgba(255,255,255,0.35); }
+  .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+  .modal-caption { font-size: 0.9rem; color: var(--text); line-height: 1.7; margin-bottom: 1.2rem; background: var(--bg); padding: 1rem; border-radius: 10px; border-left: 3px solid var(--teal); }
+  .modal-links { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .modal-links a { background: var(--teal); color: white; padding: 0.5rem 1.2rem; border-radius: 999px; text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: background 0.2s; }
+  .modal-links a:hover { background: var(--teal-dark); }
+  .modal-links a.secondary { background: var(--bg2); color: var(--accent); }
+  .modal-links a.secondary:hover { background: var(--teal-pale); }
+
+  .search-bar { display: flex; justify-content: center; margin-bottom: 2rem; }
+  .search-bar input { width: 100%; max-width: 480px; padding: 0.8rem 1.2rem; border: 2px solid var(--card-border); border-radius: 999px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; background: var(--card); color: var(--text); outline: none; transition: border 0.2s, box-shadow 0.2s; }
+  .search-bar input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(61,191,160,0.15); }
+
+  footer { text-align: center; padding: 1.5rem; color: var(--text-light); font-size: 0.82rem; border-top: 1px solid var(--card-border); }
+
+  @media (max-width: 600px) {
+    .tab-btn { padding: 0.75rem 1rem; font-size: 0.85rem; }
+    .chapters-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🩺 Biologie & Physiopathologie Humaine</h1>
+  <p>Sciences et Technologies de la Santé et du Social — 1ère & Terminale ST2S</p>
+  <div class="badge-row">
+    <span class="badge">📚 1ère ST2S</span>
+    <span class="badge">🎓 Terminale ST2S</span>
+    <span class="badge">🔬 Schémas & Ressources</span>
+    <span class="badge">🧪 Cours Complets</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('premiere', this)">🧬 1ère ST2S</button>
+  <button class="tab-btn" onclick="switchTab('terminale', this)">🎓 Terminale ST2S</button>
+</nav>
+
+<main>
+
+  <!-- 1ERE ST2S -->
+  <div id="tab-premiere" class="tab-content active">
+    <div class="section-intro">
+      <h2>Programme de Première ST2S</h2>
+      <p>Biologie & Physiopathologie Humaine — cliquez sur un schéma pour l'ouvrir</p>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="search-premiere" placeholder="🔍 Rechercher un chapitre ou un schéma…" oninput="filterCards('premiere')">
+    </div>
+    <div class="chapters-grid" id="grid-premiere">
+
+      <div class="chapter-card" data-kw="organisation corps humain cellule tissu organe">
+        <div class="chapter-header"><span class="num">01</span><h3>Organisation générale du corps humain</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Niveaux d\'organisation du corps humain','Cellule → tissu → organe → système → organisme. Chaque niveau s\'emboîte dans le suivant. La cellule est l\'unité de base du vivant. Les tissus regroupent des cellules de même nature. Les organes sont formés de plusieurs tissus. Les systèmes coordonnent plusieurs organes pour une même grande fonction.','https://www.google.com/search?tbm=isch&q=niveaux+organisation+corps+humain+schéma+ST2S','https://www.google.com/search?q=niveaux+organisation+corps+humain+cours+ST2S')"><div class="schema-icon">🔬</div><span class="schema-name">Niveaux d'organisation (cellule → organisme)</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=niveaux+organisation+corps+humain+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Structure de la cellule animale','La cellule animale est l\'unité fonctionnelle de base. Elle comprend : membrane plasmique (bicouche lipidique), cytoplasme, noyau (ADN), mitochondries (énergie), réticulum endoplasmique, appareil de Golgi, lysosomes. Pas de paroi ni de chloroplaste.','https://www.google.com/search?tbm=isch&q=cellule+animale+schéma+annoté+biologie','https://www.google.com/search?q=cellule+animale+cours+ST2S')"><div class="schema-icon">🦠</div><span class="schema-name">Structure de la cellule animale</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=cellule+animale+schéma+annoté" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Les 4 grands types de tissus','Tissu épithélial (revêtement et glandes), tissu conjonctif (soutien et remplissage), tissu musculaire (contraction : strié squelettique, cardiaque, lisse), tissu nerveux (conduction de l\'influx). Chacun a une structure et une fonction spécifiques.','https://www.google.com/search?tbm=isch&q=types+tissus+corps+humain+schéma','https://www.google.com/search?q=4+types+tissus+humains+cours')"><div class="schema-icon">🧫</div><span class="schema-name">Les 4 grands types de tissus</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=tissus+humain+épithélial+conjonctif+musculaire+nerveux+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="appareil digestif digestion absorption nutriments enzymes">
+        <div class="chapter-header"><span class="num">02</span><h3>Appareil digestif & nutrition</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Anatomie de l\'appareil digestif','Le tube digestif s\'étend de la bouche à l\'anus : cavité buccale → pharynx → œsophage → estomac → intestin grêle (duodénum, jéjunum, iléon) → gros intestin (côlon) → rectum → anus. Glandes annexes : foie (bile), pancréas exocrine (suc pancréatique), glandes salivaires.','https://www.google.com/search?tbm=isch&q=appareil+digestif+schéma+anatomie+annoté','https://www.google.com/search?q=appareil+digestif+cours+ST2S')"><div class="schema-icon">🫀</div><span class="schema-name">Anatomie de l'appareil digestif</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=appareil+digestif+anatomie+schéma+annoté" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Digestion & enzymes digestives','La digestion chimique dégrade les macromolécules en monomères absorbables. Glucides → glucose (amylase, maltase). Protéines → acides aminés (pepsine, trypsine, peptidases). Lipides → acides gras + glycérol (lipase pancréatique + bile).','https://www.google.com/search?tbm=isch&q=enzymes+digestives+digestion+schéma+biologie','https://www.google.com/search?q=enzymes+digestives+cours+biologie+ST2S')"><div class="schema-icon">⚗️</div><span class="schema-name">Digestion chimique & enzymes</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=digestion+enzymes+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Absorption intestinale & villosités','Les villosités intestinales (et microvillosités = bordure en brosse) augmentent la surface d\'absorption (~200 m²). Glucides et acides aminés → capillaires sanguins → veine porte → foie. Lipides (chylomicrons) → vaisseaux chylifères lymphatiques.','https://www.google.com/search?tbm=isch&q=villosités+intestinales+absorption+schéma+biologie','https://www.google.com/search?q=absorption+intestinale+cours+biologie')"><div class="schema-icon">🔄</div><span class="schema-name">Absorption intestinale & villosités</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=villosités+intestinales+absorption+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="appareil respiratoire poumon bronche alvéole gaz hématose">
+        <div class="chapter-header"><span class="num">03</span><h3>Appareil respiratoire</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Anatomie des voies respiratoires','Voies aériennes supérieures : fosses nasales, pharynx, larynx (glotte, épiglotte). Voies inférieures : trachée → bronches souches → bronches lobaires → bronchioles → alvéoles pulmonaires (300 millions). Surface d\'échange : 70 à 100 m².','https://www.google.com/search?tbm=isch&q=appareil+respiratoire+anatomie+schéma+annoté','https://www.google.com/search?q=appareil+respiratoire+cours+ST2S')"><div class="schema-icon">🫁</div><span class="schema-name">Anatomie des voies respiratoires</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=appareil+respiratoire+anatomie+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Échanges gazeux & hématose','Au niveau des alvéoles (hématose) : O₂ passe de l\'air alvéolaire vers le sang (pO₂ alvéolaire > pO₂ veineuse). CO₂ fait le chemin inverse. L\'O₂ se fixe sur l\'hémoglobine des GR. Phénomène de diffusion passif selon les gradients de pression partielle.','https://www.google.com/search?tbm=isch&q=hématose+échanges+gazeux+alvéoles+schéma','https://www.google.com/search?q=hématose+échanges+gazeux+cours+biologie')"><div class="schema-icon">💨</div><span class="schema-name">Échanges gazeux & hématose</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=hématose+alvéoles+O2+CO2+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Mécanique ventilatoire','Inspiration (active) : contraction du diaphragme + muscles intercostaux externes → augmentation du volume thoracique → pression baisse → air entre. Expiration (passive au repos) : relâchement → retour élastique → air sort. Contrôle : centres bulbaires.','https://www.google.com/search?tbm=isch&q=mécanique+ventilatoire+inspiration+expiration+diaphragme+schéma','https://www.google.com/search?q=mécanique+ventilatoire+cours+biologie+ST2S')"><div class="schema-icon">🌬️</div><span class="schema-name">Mécanique ventilatoire</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=mécanique+ventilatoire+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="appareil cardio-vasculaire cœur sang circulation vaisseaux">
+        <div class="chapter-header"><span class="num">04</span><h3>Appareil cardio-vasculaire</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Anatomie du cœur','4 cavités : oreillette droite (OD), ventricule droit (VD), oreillette gauche (OG), ventricule gauche (VG). Paroi : péricarde (enveloppe), myocarde (muscle), endocarde (revêtement). 4 valves : mitrale, tricuspide, aortique, pulmonaire. Vascularisation propre : artères coronaires.','https://www.google.com/search?tbm=isch&q=anatomie+coeur+schéma+annoté+cavités+valves','https://www.google.com/search?q=anatomie+coeur+cours+ST2S')"><div class="schema-icon">❤️</div><span class="schema-name">Anatomie du cœur</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=coeur+anatomie+cavités+valves+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Double circulation sanguine','Petite circulation (pulmonaire) : VD → artère pulmonaire → poumons (hématose) → veines pulmonaires → OG. Grande circulation (systémique) : VG → aorte → organes (échanges) → veines caves → OD. Le sang oxygéné est toujours côté gauche.','https://www.google.com/search?tbm=isch&q=double+circulation+sanguine+grande+petite+schéma','https://www.google.com/search?q=double+circulation+sanguine+cours+biologie')"><div class="schema-icon">🔁</div><span class="schema-name">Double circulation sanguine</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=double+circulation+sanguine+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Révolution cardiaque & ECG','Diastole générale (remplissage passif) → systole auriculaire → systole ventriculaire (éjection). FC normale : 60–80 bpm. Débit cardiaque = FC × Volume d\'éjection. L\'ECG enregistre l\'activité électrique : onde P (dépolarisation oreillettes), complexe QRS (ventricules), onde T (repolarisation).','https://www.google.com/search?tbm=isch&q=révolution+cardiaque+systole+diastole+ECG+schéma','https://www.google.com/search?q=révolution+cardiaque+ECG+cours+biologie')"><div class="schema-icon">📊</div><span class="schema-name">Révolution cardiaque & ECG</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=révolution+cardiaque+ECG+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Structure comparée des vaisseaux','Artères : paroi épaisse (3 tuniques), élastique, sang sous pression. Veines : paroi mince, valvules anti-retour, sang à basse pression. Capillaires : paroi unicellulaire (endothélium seul), lieu des échanges. PA normale : 120/80 mmHg.','https://www.google.com/search?tbm=isch&q=structure+artère+veine+capillaire+comparaison+schéma','https://www.google.com/search?q=vaisseaux+sanguins+types+structure+cours')"><div class="schema-icon">🩸</div><span class="schema-name">Structure des vaisseaux sanguins</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=artère+veine+capillaire+structure+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="sang composition globule rouge blanc plaquette plasma hémostase coagulation">
+        <div class="chapter-header"><span class="num">05</span><h3>Le sang & l'hémostase</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Composition du sang','Plasma (55%) : eau + protéines (albumine, fibrinogène, immunoglobulines) + ions + nutriments + hormones. Éléments figurés (45%) : érythrocytes/GR (O₂, 5 millions/mm³), leucocytes/GB (défense, 5 000–10 000/mm³), thrombocytes/plaquettes (coagulation, 150 000–400 000/mm³).','https://www.google.com/search?tbm=isch&q=composition+sang+plasma+globules+rouges+blancs+plaquettes+schéma','https://www.google.com/search?q=composition+sang+cours+biologie+ST2S')"><div class="schema-icon">🩸</div><span class="schema-name">Composition du sang</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=composition+sang+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Hémostase & coagulation','3 phases : (1) Hémostase primaire = vasoconstriction + clou plaquettaire (adhésion, activation, agrégation des plaquettes). (2) Coagulation = cascade enzymatique → thrombine → fibrine (caillot solide). (3) Fibrinolyse = dissolution du caillot par la plasmine. Anticoagulants naturels : protéine C, antithrombine.','https://www.google.com/search?tbm=isch&q=hémostase+coagulation+phases+schéma+biologie','https://www.google.com/search?q=hémostase+coagulation+cours+biologie')"><div class="schema-icon">🔗</div><span class="schema-name">Hémostase & coagulation</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=hémostase+phases+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Groupes sanguins ABO & Rhésus','Système ABO : antigènes à la surface des GR (A, B, AB, O) + anticorps naturels dans le plasma. Groupe O = donneur universel ; AB = receveur universel. Rhésus : antigène D présent (+) ou absent (−). Incompatibilité Rhésus = risque hémolyse fœtale.','https://www.google.com/search?tbm=isch&q=groupes+sanguins+ABO+rhésus+compatibilité+schéma','https://www.google.com/search?q=groupes+sanguins+ABO+cours+biologie')"><div class="schema-icon">🏷️</div><span class="schema-name">Groupes sanguins ABO & Rhésus</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=groupes+sanguins+ABO+compatibilité+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="système nerveux neurone influx cerveau moelle spinale synapse">
+        <div class="chapter-header"><span class="num">06</span><h3>Système nerveux</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Organisation du système nerveux','SNC : encéphale (cerveau, cervelet, tronc cérébral) + moelle épinière. SNP : nerfs crâniens et rachidiens, ganglions. SN somatique (volontaire) vs SN autonome : sympathique (adrénaline, urgence) + parasympathique (acétylcholine, repos). L\'arc réflexe relie récepteur → nerf afférent → moelle → nerf efférent → effecteur.','https://www.google.com/search?tbm=isch&q=organisation+système+nerveux+central+périphérique+schéma','https://www.google.com/search?q=système+nerveux+cours+ST2S')"><div class="schema-icon">🧠</div><span class="schema-name">Organisation du système nerveux</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=système+nerveux+organisation+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Structure du neurone','Corps cellulaire (soma) avec noyau → dendrites (réception) → cône d\'émergence → axone (conduction) → gaine de myéline (cellules de Schwann) avec nœuds de Ranvier → bouton synaptique terminal (libération du neurotransmetteur). La myélinisation accélère la conduction (conduction saltatoire).','https://www.google.com/search?tbm=isch&q=neurone+structure+annoté+schéma+biologie','https://www.google.com/search?q=structure+neurone+cours+biologie+ST2S')"><div class="schema-icon">⚡</div><span class="schema-name">Structure du neurone</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=neurone+structure+schéma+annoté" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('La synapse & neurotransmetteurs','Zone de communication entre 2 neurones. Étapes : PA arrive au bouton → exocytose des vésicules synaptiques → libération du NT (ex. acétylcholine, dopamine, sérotonine) → diffusion dans la fente synaptique → liaison aux récepteurs post-synaptiques → dégradation enzymatique ou recapture.','https://www.google.com/search?tbm=isch&q=synapse+neurotransmetteur+transmission+nerveuse+schéma','https://www.google.com/search?q=synapse+neurotransmetteur+cours+biologie')"><div class="schema-icon">🔌</div><span class="schema-name">La synapse & neurotransmetteurs</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=synapse+neurotransmetteur+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="système endocrinien hormone glande thyroïde pancréas hypophyse">
+        <div class="chapter-header"><span class="num">07</span><h3>Système endocrinien</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Les glandes endocrines & leurs hormones','Hypothalamus → hypophyse (chef d\'orchestre hormonal). Thyroïde (T3/T4 : métabolisme). Parathyroïdes (PTH : calcémie). Surrénales (cortisol, adrénaline). Pancréas endocrine (insuline/glucagon). Gonades (testostérone/oestrogènes). Glande pinéale (mélatonine).','https://www.google.com/search?tbm=isch&q=glandes+endocrines+localisation+schéma+corps+humain','https://www.google.com/search?q=glandes+endocrines+hormones+cours+ST2S')"><div class="schema-icon">💊</div><span class="schema-name">Les glandes endocrines</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=glandes+endocrines+corps+humain+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Régulation de la glycémie','Glycémie normale : 0,8–1,2 g/L. Hyperglycémie → pancréas sécrète insuline (cellules β) → entrée glucose dans les cellules + glycogénogenèse → glycémie baisse. Hypoglycémie → glucagon (cellules α) → glycogénolyse + néoglucogenèse. Rétrocontrôle négatif.','https://www.google.com/search?tbm=isch&q=régulation+glycémie+insuline+glucagon+pancréas+schéma','https://www.google.com/search?q=régulation+glycémie+cours+biologie+ST2S')"><div class="schema-icon">📈</div><span class="schema-name">Régulation de la glycémie</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=régulation+glycémie+insuline+glucagon+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="immunité défense immunitaire anticorps lymphocyte phagocytose">
+        <div class="chapter-header"><span class="num">08</span><h3>Immunologie & défenses de l'organisme</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Immunité innée vs adaptative','Immunité innée (non spécifique, immédiate) : barrières physiques (peau, muqueuses), phagocytose, inflammation, fièvre, protéines du complément. Immunité adaptative (spécifique, lente, mémorisée) : lymphocytes B (anticorps) et T (cytotoxicité). Les deux systèmes coopèrent.','https://www.google.com/search?tbm=isch&q=immunité+innée+adaptative+comparaison+schéma+biologie','https://www.google.com/search?q=immunité+innée+adaptative+cours+ST2S')"><div class="schema-icon">🛡️</div><span class="schema-name">Immunité innée vs adaptative</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=immunité+innée+adaptative+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('La phagocytose','Réalisée par neutrophiles et macrophages. Étapes : (1) Chimiotactisme (migration vers l\'agent pathogène). (2) Adhésion. (3) Ingestion (formation du phagosome). (4) Digestion (fusion phagosome + lysosome = phagolysosome). (5) Élimination des déchets. Les débris antigéniques sont présentés aux LT.','https://www.google.com/search?tbm=isch&q=phagocytose+étapes+macrophage+schéma+biologie','https://www.google.com/search?q=phagocytose+cours+biologie+ST2S')"><div class="schema-icon">🦠</div><span class="schema-name">La phagocytose</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=phagocytose+schéma+étapes" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Réponse immunitaire adaptative','Présentation Ag par CPA → activation LTh (CD4+) → signaux → LB → plasmocytes → anticorps (immunité humorale) + LTc (CD8+) → destruction cellules infectées (immunité cellulaire) + Lymphocytes mémoire (réponse secondaire rapide et intense).','https://www.google.com/search?tbm=isch&q=réponse+immunitaire+adaptative+lymphocytes+anticorps+schéma','https://www.google.com/search?q=réponse+immunitaire+adaptative+cours+biologie')"><div class="schema-icon">🧬</div><span class="schema-name">Réponse immunitaire adaptative</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=réponse+immunitaire+lymphocytes+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="appareil urinaire rein néphron urine filtration excrétion">
+        <div class="chapter-header"><span class="num">09</span><h3>Appareil urinaire & excrétion</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Anatomie de l\'appareil urinaire','2 reins (rétropéritonéaux) → 2 uretères → 1 vessie → 1 urètre. Rein : cortex (glomérules, tubes contournés) + médulla (pyramides de Malpighi, tubes collecteurs). Vascularisation riche : artères rénales (20% débit cardiaque). Production de 1,5 L d\'urine/jour.','https://www.google.com/search?tbm=isch&q=appareil+urinaire+anatomie+rein+schéma+annoté','https://www.google.com/search?q=appareil+urinaire+cours+biologie+ST2S')"><div class="schema-icon">🫘</div><span class="schema-name">Anatomie de l'appareil urinaire</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=appareil+urinaire+rein+anatomie+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Le néphron & formation de l\'urine','~1 million de néphrons/rein. Formation urine : (1) Filtration glomérulaire (180 L/j d\'ultrafiltrat). (2) Réabsorption tubulaire (eau, glucose, AA, ions → sang). (3) Sécrétion tubulaire (déchets → tubule). (4) Urine définitive concentrée (1,5 L/j). Régulation par l\'ADH (eau) et l\'aldostérone (Na⁺).','https://www.google.com/search?tbm=isch&q=néphron+formation+urine+filtration+réabsorption+schéma','https://www.google.com/search?q=néphron+cours+biologie+ST2S')"><div class="schema-icon">🔬</div><span class="schema-name">Le néphron & formation de l'urine</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=néphron+schéma+annoté" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TERMINALE ST2S -->
+  <div id="tab-terminale" class="tab-content">
+    <div class="section-intro">
+      <h2>Programme de Terminale ST2S</h2>
+      <p>Biologie & Physiopathologie Humaine — cliquez sur un schéma pour l'ouvrir</p>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="search-terminale" placeholder="🔍 Rechercher un chapitre ou un schéma…" oninput="filterCards('terminale')">
+    </div>
+    <div class="chapters-grid" id="grid-terminale">
+
+      <div class="chapter-card" data-kw="diabète type 1 type 2 insuline hyperglycémie pancréas">
+        <div class="chapter-header"><span class="num">T1</span><h3>Diabète & régulation glycémique</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Diabète type 1 vs type 2','DT1 : maladie auto-immune → destruction des cellules β des îlots de Langerhans → carence absolue en insuline → insulinodépendant. Survient souvent chez le jeune. DT2 : insulinorésistance des tissus cibles (obésité) + épuisement progressif des cellules β → carence relative. Lié au mode de vie.','https://www.google.com/search?tbm=isch&q=diabète+type+1+type+2+physiopathologie+comparaison+schéma','https://www.google.com/search?q=diabète+type+1+2+physiopathologie+cours+ST2S')"><div class="schema-icon">📊</div><span class="schema-name">DT1 vs DT2 — physiopathologie</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=diabète+type1+type2+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Complications chroniques du diabète','Micro-angiopathies (petits vaisseaux) : rétinopathie (cécité), néphropathie (IRC), neuropathie (douleurs, pied diabétique). Macro-angiopathies (grands vaisseaux) : IDM, AVC, artérite des membres inférieurs. Objectif HbA1c < 7% pour prévenir les complications.','https://www.google.com/search?tbm=isch&q=complications+diabète+microangiopathie+macroangiopathie+schéma','https://www.google.com/search?q=complications+diabète+cours+terminale+ST2S')"><div class="schema-icon">⚠️</div><span class="schema-name">Complications chroniques du diabète</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=complications+diabète+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="athérosclérose infarctus hypertension HTA AVC cardio-vasculaire">
+        <div class="chapter-header"><span class="num">T2</span><h3>Pathologies cardio-vasculaires</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Athérosclérose & plaque d\'athérome','Accumulation de LDL oxydés dans l\'intima artérielle → recrutement de macrophages → cellules spumeuses → plaque d\'athérome (lipides + fibrose) → sténose → thrombose sur plaque rupturée. FdR : HTA, tabac, diabète, dyslipidémie, obésité, sédentarité, hérédité.','https://www.google.com/search?tbm=isch&q=athérosclérose+plaque+athérome+formation+schéma','https://www.google.com/search?q=athérosclérose+physiopathologie+cours+ST2S')"><div class="schema-icon">🩺</div><span class="schema-name">Athérosclérose & plaque d'athérome</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=athérosclérose+plaque+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Infarctus du myocarde (IDM)','Occlusion aiguë d\'une artère coronaire (thrombose sur plaque) → ischémie → nécrose myocardique (irréversible si > 6h). Signes : douleur rétrosternale irradiant au bras gauche, ECG (sus-décalage ST), troponine ↑. Urgence : désobstruction coronaire (angioplastie, thrombolyse).','https://www.google.com/search?tbm=isch&q=infarctus+myocarde+coronaire+physiopathologie+schéma','https://www.google.com/search?q=infarctus+myocarde+cours+terminale+ST2S')"><div class="schema-icon">❤️‍🔥</div><span class="schema-name">Infarctus du myocarde</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=infarctus+myocarde+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Hypertension artérielle (HTA)','HTA : PA ≥ 140/90 mmHg de façon persistante. HTA primaire (95%, cause inconnue) ou secondaire (rénale, endocrine). Conséquences : HVG, IC, néphropathie, rétinopathie, risque IDM/AVC × 2–3. Traitements : IEC, ARA2, bêtabloquants, diurétiques, ICC.','https://www.google.com/search?tbm=isch&q=hypertension+artérielle+conséquences+physiopathologie+schéma','https://www.google.com/search?q=HTA+hypertension+cours+terminale+ST2S')"><div class="schema-icon">📈</div><span class="schema-name">Hypertension artérielle (HTA)</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=hypertension+artérielle+conséquences+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('AVC ischémique & hémorragique','AVC ischémique (80%) : thrombus ou embolie obstruant une artère cérébrale → nécrose (zone centrale) entourée d\'une pénombre récupérable. AVC hémorragique (20%) : rupture vasculaire intracrânienne. Signe FAST (Face, Arms, Speech, Time). IRM en urgence. TPA si < 4,5h (AVC ischémique).','https://www.google.com/search?tbm=isch&q=AVC+ischémique+hémorragique+physiopathologie+schéma','https://www.google.com/search?q=AVC+physiopathologie+cours+ST2S')"><div class="schema-icon">🧠</div><span class="schema-name">AVC ischémique & hémorragique</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=AVC+ischémique+hémorragique+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="cancer tumeur oncologie mutation cellulaire métastase traitement">
+        <div class="chapter-header"><span class="num">T3</span><h3>Cancérologie</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Mécanismes de cancérisation','Mutations somatiques des proto-oncogènes (→ oncogènes, accélérateur bloqué) et gènes suppresseurs de tumeurs (→ frein inactif). Accumulation de mutations nécessaire. 6 propriétés des cellules cancéreuses (Hallmarks) : prolifération autonome, résistance aux anti-prolifératifs, résistance à l\'apoptose, réplicative illimitée, angiogenèse, invasion/métastases.','https://www.google.com/search?tbm=isch&q=cancérisation+mécanismes+oncogène+suppresseur+tumeur+schéma','https://www.google.com/search?q=mécanismes+cancérisation+cours+ST2S')"><div class="schema-icon">🧬</div><span class="schema-name">Mécanismes de cancérisation</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=cancérisation+mécanisme+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Formation des métastases','Invasion locale → intravasation (entrée dans vaisseaux) → survie dans la circulation → extravasation → colonisation organe distant. Organes cibles préférentiels : poumon, foie, os, cerveau. Angiogenèse tumorale (VEGF) indispensable à la croissance tumorale > 2 mm.','https://www.google.com/search?tbm=isch&q=métastases+formation+étapes+invasion+schéma','https://www.google.com/search?q=métastases+cours+biologie+terminale+ST2S')"><div class="schema-icon">🔴</div><span class="schema-name">Formation des métastases</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=métastases+formation+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Traitements des cancers','Chirurgie (exérèse). Chimiothérapie (agents cytotoxiques : alkylants, anti-métabolites, poisons du fuseau). Radiothérapie (rayonnements ionisants → cassures ADN). Hormonothérapie (cancers hormono-dépendants). Immunothérapie (anti-PD1, anti-CTLA4). Thérapies ciblées (imatinib, trastuzumab). Combinaisons fréquentes.','https://www.google.com/search?tbm=isch&q=traitements+cancer+chimiothérapie+radiothérapie+immunothérapie+schéma','https://www.google.com/search?q=traitements+cancer+cours+terminale+ST2S')"><div class="schema-icon">💉</div><span class="schema-name">Traitements du cancer</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=traitements+cancer+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="maladies infectieuses bactérie virus parasite vaccination résistance antibiotiques">
+        <div class="chapter-header"><span class="num">T4</span><h3>Maladies infectieuses & vaccination</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Bactéries vs virus','Bactérie : unicellulaire procaryote (ADN circulaire, pas de noyau, paroi peptidoglycane), capable de se multiplier seule. Virus : acellulaire (capside + génome ADN ou ARN ± enveloppe lipidique), parasite intracellulaire obligatoire → réplication via la machinerie cellulaire hôte. Cible des antibiotiques : bactéries seulement.','https://www.google.com/search?tbm=isch&q=bactérie+virus+comparaison+structure+schéma','https://www.google.com/search?q=bactérie+virus+différences+cours+ST2S')"><div class="schema-icon">🦠</div><span class="schema-name">Bactéries vs virus</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=bactérie+virus+comparaison+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Mécanisme de la vaccination','Le vaccin (Ag atténué, inactivé, sous-unitaire, ARNm, vecteur viral) déclenche une réponse immunitaire primaire sans maladie → production d\'anticorps + lymphocytes mémoire. Lors d\'une exposition réelle → réponse secondaire rapide et intense → protection. Immunité collective si ≥ 70–95% vaccinés.','https://www.google.com/search?tbm=isch&q=mécanisme+vaccination+mémoire+immunitaire+schéma','https://www.google.com/search?q=vaccination+mécanisme+cours+biologie+ST2S')"><div class="schema-icon">💉</div><span class="schema-name">Mécanisme de la vaccination</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=vaccination+mécanisme+immunité+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Résistance aux antibiotiques','Mécanismes : (1) Efflux (pompes qui expulsent l\'ATB). (2) Inactivation enzymatique (β-lactamases hydrolysent pénicillines). (3) Modification de la cible (PLP modifiées → résistance méticilline). Transmission : mutations + transferts horizontaux (plasmides). Conséquences : impasses thérapeutiques. Prévention : bon usage, hygiène.','https://www.google.com/search?tbm=isch&q=résistance+antibiotiques+mécanismes+schéma+bactérie','https://www.google.com/search?q=résistance+antibiotiques+cours+terminale+ST2S')"><div class="schema-icon">⚠️</div><span class="schema-name">Résistance aux antibiotiques</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=résistance+antibiotiques+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="insuffisance rénale chronique IRC néphropathie dialyse greffe néphron">
+        <div class="chapter-header"><span class="num">T5</span><h3>Insuffisance rénale chronique</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Physiopathologie de l\'IRC','Destruction progressive et irréversible des néphrons → diminution du DFG (débit de filtration glomérulaire). 5 stades (G1 à G5 selon KDIGO) : G1 (DFG ≥ 90) à G5 (DFG < 15 = insuffisance terminale). Principales causes : diabète (1er), HTA (2e), glomérulonéphrites. Signes : créatinine ↑, protéinurie, anémie (EPO ↓), hyperphosphorémie.','https://www.google.com/search?tbm=isch&q=insuffisance+rénale+chronique+stades+DFG+physiopathologie+schéma','https://www.google.com/search?q=insuffisance+rénale+chronique+cours+ST2S')"><div class="schema-icon">🫘</div><span class="schema-name">Physiopathologie de l'IRC</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=insuffisance+rénale+chronique+stades+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Hémodialyse & dialyse péritonéale','Hémodialyse (3×4h/sem) : sang du patient circule dans un dialyseur (membrane semi-perméable artificielle) ; échanges par diffusion et osmose avec le dialysat. Dialyse péritonéale (quotidienne) : dialysat instillé dans le péritoine, qui sert de membrane d\'échange. Transplantation rénale = traitement optimal (meilleure qualité de vie).','https://www.google.com/search?tbm=isch&q=hémodialyse+dialyse+péritonéale+principe+schéma','https://www.google.com/search?q=hémodialyse+dialyse+cours+biologie+ST2S')"><div class="schema-icon">🔄</div><span class="schema-name">Hémodialyse & dialyse péritonéale</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=hémodialyse+principe+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="reproduction cycle menstruel grossesse fertilité hormones ovulation">
+        <div class="chapter-header"><span class="num">T6</span><h3>Reproduction & pathologies</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Cycle menstruel & régulation hormonale','Cycle de 28 jours. Phase folliculaire (J1–J14) : FSH → croissance folliculaire → production d\'œstrogènes → pic LH → ovulation (J14). Phase lutéale (J15–J28) : corps jaune → progestérone + œstrogènes → préparation endomètre. Sans fécondation : corps jaune dégénère → chute hormonale → menstruations. Axe hypothalamo-hypophyso-ovarien.','https://www.google.com/search?tbm=isch&q=cycle+menstruel+FSH+LH+oestrogènes+progestérone+schéma','https://www.google.com/search?q=cycle+menstruel+cours+biologie+terminale+ST2S')"><div class="schema-icon">🔄</div><span class="schema-name">Cycle menstruel & régulation hormonale</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=cycle+menstruel+hormones+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Grossesse & développement embryonnaire','Fécondation (trompe) → zygote → segmentation → blastocyste → nidation (J6–J8). Placenta : organe d\'échanges (O₂, nutriments, hormones) et de protection (barrière). hCG maintient corps jaune → progestérone (maintien grossesse). Embryon (S1–S8) → fœtus (S9–S40). Organogenèse : S3–S8 (période critique).','https://www.google.com/search?tbm=isch&q=développement+embryon+fœtus+grossesse+nidation+schéma','https://www.google.com/search?q=grossesse+développement+embryonnaire+cours+ST2S')"><div class="schema-icon">👶</div><span class="schema-name">Grossesse & développement embryonnaire</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=développement+embryon+grossesse+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="maladies auto-immunes allergie hypersensibilité lupus SEP polyarthrite rhumatoïde">
+        <div class="chapter-header"><span class="num">T7</span><h3>Maladies auto-immunes & allergies</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Maladies auto-immunes','Rupture de tolérance du soi : lymphocytes auto-réactifs attaquent les cellules du soi. MAI spécifiques d\'organe : DT1 (cellules β), SEP (myéline), thyroïdite de Hashimoto (thyroïde). MAI systémiques : lupus (ADN), PR (articulations). Traitements : immunosuppresseurs (MTX, azathioprine), corticoïdes, biothérapies (anti-TNFα).','https://www.google.com/search?tbm=isch&q=maladie+auto-immune+mécanisme+rupture+tolérance+schéma','https://www.google.com/search?q=maladies+auto-immunes+physiopathologie+cours+ST2S')"><div class="schema-icon">🛡️</div><span class="schema-name">Maladies auto-immunes</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=maladie+auto-immune+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Allergies & hypersensibilité de type I','Sensibilisation : pénétration de l\'allergène → LB → IgE fixées sur mastocytes (sans symptôme). Réaction allergique : 2e contact allergène → pontage IgE → dégranulation mastocytes → histamine, leucotriènes → symptômes (urticaire, rhinite, asthme, choc anaphylactique). Traitements : antihistaminiques, corticoïdes, adrénaline (urgence), désensibilisation.','https://www.google.com/search?tbm=isch&q=allergie+hypersensibilité+IgE+mastocytes+dégranulation+schéma','https://www.google.com/search?q=allergie+hypersensibilité+type+I+cours+ST2S')"><div class="schema-icon">🤧</div><span class="schema-name">Allergies & hypersensibilité de type I</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=allergie+IgE+mastocytes+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="pathologies respiratoires asthme BPCO emphysème bronchite chronique tabac">
+        <div class="chapter-header"><span class="num">T8</span><h3>Pathologies respiratoires</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Asthme — physiopathologie','Maladie inflammatoire chronique des bronches (hyperréactivité bronchique). Crise : allergène/irritant → inflammation + bronchospasme (contraction muscles lisses) + hypersécrétion mucus → obstruction réversible → dyspnée sifflante. Traitement crise : β2-mimétiques à courte durée d\'action (salbutamol). Fond : CSI ± LABA.','https://www.google.com/search?tbm=isch&q=asthme+physiopathologie+bronchospasme+inflammation+schéma','https://www.google.com/search?q=asthme+physiopathologie+cours+ST2S')"><div class="schema-icon">🫁</div><span class="schema-name">Asthme — physiopathologie</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=asthme+physiopathologie+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('BPCO & emphysème','BPCO = association emphysème + bronchite chronique obstructive. 1re cause : tabac (95%). Emphysème : destruction des parois alvéolaires → bulles emphysémateuses → distension pulmonaire, ↓ surface échange. Obstruction irréversible : VEMS/CV < 70% (Gold 1 à 4). Évolution : insuffisance respiratoire chronique, cœur pulmonaire.','https://www.google.com/search?tbm=isch&q=BPCO+emphysème+bronchite+chronique+physiopathologie+schéma','https://www.google.com/search?q=BPCO+emphysème+cours+terminale+ST2S')"><div class="schema-icon">💨</div><span class="schema-name">BPCO & emphysème</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=BPCO+emphysème+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+      <div class="chapter-card" data-kw="ostéoporose os densité osseuse fracture ménopause calcium vitamine D">
+        <div class="chapter-header"><span class="num">T9</span><h3>Pathologies osseuses & ostéoporose</h3></div>
+        <div class="chapter-body"><ul class="schema-list">
+          <li class="schema-item" onclick="openModal('Remodelage osseux','Le tissu osseux est en perpétuel renouvellement. Ostéoblastes (formation osseuse) vs ostéoclastes (résorption osseuse). Régulation : PTH (↑ résorption), calcitonine (↓ résorption), vitamine D (↑ absorption Ca²⁺ intestinale). Pic de masse osseuse atteint à 20–25 ans.','https://www.google.com/search?tbm=isch&q=remodelage+osseux+ostéoblastes+ostéoclastes+schéma','https://www.google.com/search?q=remodelage+osseux+cours+biologie+terminale')"><div class="schema-icon">🦴</div><span class="schema-name">Remodelage osseux</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=remodelage+osseux+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+          <li class="schema-item" onclick="openModal('Ostéoporose — physiopathologie','Diminution de la densité minérale osseuse (DMO) → fragilité osseuse → fractures (poignet, vertèbres, hanche). 2 types : type I (post-ménopausique, carence œstrogènes → ↑ résorption) ; type II (sénile, ↓ vitamine D + PTH ↑). Diagnostic : ostéodensitométrie (T-score ≤ −2,5). Traitements : biphosphonates, calcium + vitamine D.','https://www.google.com/search?tbm=isch&q=ostéoporose+physiopathologie+densité+osseuse+schéma','https://www.google.com/search?q=ostéoporose+cours+terminale+ST2S')"><div class="schema-icon">⚠️</div><span class="schema-name">Ostéoporose — physiopathologie</span><a class="schema-link" href="https://www.google.com/search?tbm=isch&q=ostéoporose+physiopathologie+schéma" target="_blank" onclick="event.stopPropagation()">Voir</a></li>
+        </ul></div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  🌿 Application pédagogique ST2S — Biologie & Physiopathologie Humaine &nbsp;|&nbsp; Les liens ouvrent Google Images pour accéder aux schémas
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-top">
+      <h4 id="modal-title">Titre</h4>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-caption" id="modal-caption"></p>
+      <div class="modal-links" id="modal-links"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function openModal(title, caption, imgUrl, courseUrl) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-caption').textContent = caption;
+    const linksDiv = document.getElementById('modal-links');
+    linksDiv.innerHTML =
+      '<a href="' + imgUrl + '" target="_blank">🔍 Schémas Google Images</a>' +
+      '<a href="' + courseUrl + '" target="_blank" class="secondary">📚 Cours en ligne</a>' +
+      '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(title + ' cours ST2S') + '" target="_blank" class="secondary">▶️ Vidéos YouTube</a>';
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modal')) closeModal();
+  }
+
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+
+  function filterCards(tab) {
+    var query = document.getElementById('search-' + tab).value.toLowerCase();
+    var cards = document.querySelectorAll('#grid-' + tab + ' .chapter-card');
+    cards.forEach(function(card) {
+      var text = (card.dataset.kw + ' ' + card.innerText).toLowerCase();
+      card.style.display = text.includes(query) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
